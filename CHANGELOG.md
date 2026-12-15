@@ -4,6 +4,10 @@ All notable changes to this template are recorded here. The format follows [Keep
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/init.sh` now writes the project's description into `package.json`, which kept the template's own.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

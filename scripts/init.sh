@@ -74,6 +74,17 @@ grep -rIl "${skip[@]}" -e '{{[A-Z_]*}}' . | while IFS= read -r f; do
 done || true
 perl -pi -e 's/^Copyright \(c\) .*/Copyright (c) $ENV{YEAR} $ENV{HOLDER}/' LICENSE
 
+# package.json keeps the template's own description, so the template stays a valid package. The
+# project's goes in here, escaped for JSON.
+perl -pi -e '
+  if (/^  "description": /) {
+    my $d = $ENV{DESCRIPTION};
+    $d =~ s/(["\\])/\\$1/g;
+    $d =~ s/\t/\\t/g;
+    $_ = qq(  "description": "$d",\n);
+  }
+' package.json
+
 # Rename the sample package.
 grep -rIl "${skip[@]}" -e 'starter-service' . | while IFS= read -r f; do
   perl -pi -e 's/\bstarter-service\b/$ENV{PACKAGE_NAME}/g' "$f"
