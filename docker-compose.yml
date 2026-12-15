@@ -1,0 +1,17 @@
+# The app on its own, with the in-memory store. Postgres and Redis are optional: each lives in
+# compose/<name>.yml, which adds the service and points the app at it. Turn them on with COMPOSE_FILE
+# in .env (see .env.example), so `make up` and plain `docker compose` agree.
+services:
+  app:
+    build: .
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    healthcheck:
+      # Alpine's busybox wget is enough for a readiness probe.
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/health/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
